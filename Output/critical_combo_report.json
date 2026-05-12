@@ -1,0 +1,788 @@
+{
+  "scan_id": "20260512074657",
+  "filename": "critical_combo.tf",
+  "timestamp": "2026-05-12T07:46:57.167943",
+  "resource_count": 5,
+  "findings": [
+    {
+      "id": "3a02790e",
+      "rule_id": "VG-NET-001",
+      "title": "Public SSH Exposure",
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "attack_surface_score": 0.95,
+      "resource": "aws_security_group.public_ssh",
+      "evidence": "Port 22 open to 0.0.0.0/0 in aws_security_group.public_ssh",
+      "description": "SSH port 22 is exposed to the entire internet (0.0.0.0/0), allowing any IP to attempt authentication.",
+      "filename": "critical_combo.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The `aws_security_group.public_ssh` security group allows inbound SSH (port 22) traffic from any IP address (`0.0.0.0/0`). This means any machine on the internet can attempt to connect to this port. While SSH itself is secure when configured properly with strong authentication, exposing it to the entire internet significantly increases the attack surface, making it a prime target for brute-force attacks and exploitation of potential vulnerabilities.",
+        "business_impact": "This poses a significant risk of unauthorized access to infrastructure components accessible via SSH. A successful brute-force attack or exploit could lead to data breaches, service disruptions, system compromise, and reputational damage. It also violates common security best practices and potentially compliance requirements for access control.",
+        "remediation_guidance": "Restrict SSH access to known, trusted IP addresses or ranges. Use bastion hosts or VPNs for external access. \n```terraform\nresource \"aws_security_group\" \"public_ssh\" {\n  name = \"restricted-ssh\"\n\n  ingress {\n    description = \"SSH access from trusted IP\"\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    # Replace with your trusted IP range, e.g., \"YOUR_OFFICE_IP/32\"\n    cidr_blocks = [\"192.168.1.0/24\"]\n  }\n}\n```",
+        "executive_summary": "SSH ports are exposed to the public internet, creating a direct pathway for unauthorized access and potential system compromise.",
+        "attack_reasoning": "An attacker can scan the internet for open SSH ports, then use automated tools to attempt brute-force logins with common credentials or exploit known SSH vulnerabilities. Success could grant them full administrative control over the affected resource.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "aa2f35c1",
+      "rule_id": "VG-IAM-001",
+      "title": "Wildcard IAM Permissions",
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "attack_surface_score": 0.9,
+      "resource": "aws_iam_policy.wildcard_admin",
+      "evidence": "Wildcard (*) permissions detected in aws_iam_policy.wildcard_admin",
+      "description": "IAM policy uses wildcard (*) permissions, granting unrestricted access to AWS resources.",
+      "filename": "critical_combo.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The `aws_iam_policy.wildcard_admin` policy grants `Allow` effect for all actions (`*`) on all resources (`*`). This is an overly permissive policy that effectively grants administrative privileges to any IAM principal or role to which it is attached. This is a severe security misconfiguration.",
+        "business_impact": "This represents a critical security vulnerability, allowing any entity with this policy attached to perform any action on any AWS resource within the account. This could lead to complete account compromise, deletion of critical data, unauthorized resource creation/modification, and significant financial losses due to resource abuse. It is a major compliance and governance failure.",
+        "remediation_guidance": "Remove the wildcard permissions and define explicit, least-privilege permissions required for the intended function of the IAM principal or role. \n```terraform\nresource \"aws_iam_policy\" \"least_privilege_admin\" {\n  name = \"LeastPrivilegeAdmin\"\n\n  policy = jsonencode({\n    Version = \"2012-10-17\"\n\n    Statement = [\n      {\n        Effect   = \"Allow\"\n        # Define specific actions here, e.g., \"ec2:DescribeInstances\"\n        Action   = [\n          \"s3:ListBucket\",\n          \"s3:GetObject\"\n        ]\n        # Define specific resources here, e.g., \"arn:aws:s3:::your-bucket-name/*\"\n        Resource = [\n          \"arn:aws:s3:::critical-company-data\",\n          \"arn:aws:s3:::critical-company-data/*\"\n        ]\n      }\n    ]\n  })\n}\n```",
+        "executive_summary": "An overly permissive IAM policy grants unlimited administrative access across all AWS resources, posing an extreme risk of account compromise and data exfiltration.",
+        "attack_reasoning": "An attacker who gains credentials for an IAM principal or role assigned this policy can immediately gain full administrative control of the AWS account. They can disable security controls, steal data, launch expensive resources, and disrupt operations without any restrictions.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "9a18bebb",
+      "rule_id": "VG-ENC-002",
+      "title": "S3 Bucket Missing Encryption",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "attack_surface_score": 0.72,
+      "resource": "aws_s3_bucket.public_bucket",
+      "evidence": "No server-side encryption configured for aws_s3_bucket.public_bucket",
+      "description": "S3 bucket does not have server-side encryption configured.",
+      "filename": "critical_combo.tf",
+      "category": "Encryption",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The `aws_s3_bucket.public_bucket` is configured without server-side encryption enabled. This means data stored in this S3 bucket is not encrypted at rest by default, making it vulnerable to unauthorized access if the bucket's access controls are bypassed or if the underlying storage media is compromised.",
+        "business_impact": "Storing sensitive data unencrypted in S3 significantly increases the risk of data breaches, especially if the bucket has public access or weak access policies. This can lead to loss of customer trust, regulatory fines (e.g., GDPR, HIPAA), and reputational damage. It also compromises data confidentiality.",
+        "remediation_guidance": "Enable default server-side encryption for the S3 bucket. \n```terraform\nresource \"aws_s3_bucket\" \"public_bucket\" {\n  bucket = \"critical-company-data\"\n\n  # Enable default encryption\n  server_side_encryption_configuration {\n    rule {\n      apply_server_side_encryption_by_default {\n        sse_algorithm = \"AES256\"\n      }\n    }\n  }\n}\n```",
+        "executive_summary": "Sensitive data stored in an S3 bucket is not encrypted at rest, increasing the risk of data exposure and breach.",
+        "attack_reasoning": "If an attacker gains access to the S3 bucket (e.g., via misconfigured ACLs or compromised credentials), they can read the data in plain text. Even if physical storage is compromised, the data is readable without decryption keys.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "7639b9cb",
+      "rule_id": "VG-IAM-002",
+      "title": "Weak Password Policy - Short Minimum Length",
+      "severity": "MEDIUM",
+      "confidence": 0.98,
+      "attack_surface_score": 0.55,
+      "resource": "aws_iam_account_password_policy.weak_policy",
+      "evidence": "Minimum password length is 5 (should be \u226514) in aws_iam_account_password_policy.weak_policy",
+      "description": "Password policy requires only 5 characters. NIST recommends minimum 14.",
+      "filename": "critical_combo.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The AWS IAM account password policy enforces a minimum password length of 5 characters. This is significantly below the recommended minimum of 14 characters and makes passwords highly susceptible to brute-force or dictionary attacks.",
+        "business_impact": "A short minimum password length drastically weakens the security posture of all IAM users. It increases the likelihood of compromised credentials, leading to unauthorized access, data breaches, and service disruptions. This is a fundamental governance failure in access control management.",
+        "remediation_guidance": "Increase the minimum password length to at least 14 characters. \n```terraform\nresource \"aws_iam_account_password_policy\" \"stronger_policy\" {\n  minimum_password_length        = 14\n  require_symbols                = true\n  require_numbers                = true\n  # Add other strong password policy requirements as needed\n}\n```",
+        "executive_summary": "IAM users can set very short passwords, making them easily crackable and increasing the risk of unauthorized access to AWS resources.",
+        "attack_reasoning": "Attackers can use tools to rapidly try millions of password combinations against user credentials due to the weak length requirement. A password of just 5 characters can be brute-forced within minutes or hours.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "006e9e0d",
+      "rule_id": "VG-IAM-003",
+      "title": "Weak Password Policy - No Numbers Requirement",
+      "severity": "MEDIUM",
+      "confidence": 0.97,
+      "attack_surface_score": 0.5,
+      "resource": "aws_iam_account_password_policy.weak_policy",
+      "evidence": "require_numbers=false in aws_iam_account_password_policy.weak_policy",
+      "description": "Password policy does not require numbers characters.",
+      "filename": "critical_combo.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The AWS IAM account password policy does not require the use of numbers. This reduces the complexity of passwords, making them easier to guess or crack through brute-force attacks.",
+        "business_impact": "The absence of a number requirement in the password policy makes passwords less resilient to attacks. This increases the risk of compromised credentials, leading to unauthorized access, data breaches, and potential financial losses. It undermines effective access control governance.",
+        "remediation_guidance": "Enforce the requirement for numbers in IAM user passwords. \n```terraform\nresource \"aws_iam_account_password_policy\" \"stronger_policy\" {\n  minimum_password_length = 5\n  require_symbols         = false\n  require_numbers         = true # Enable this\n}\n```",
+        "executive_summary": "IAM passwords do not require numbers, weakening their strength and increasing the risk of credential compromise through brute-force attacks.",
+        "attack_reasoning": "An attacker can significantly reduce the search space for password cracking if numbers are not a mandatory character type. This makes dictionary attacks and brute-force attempts more efficient.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "7df39712",
+      "rule_id": "VG-IAM-003",
+      "title": "Weak Password Policy - No Symbols Requirement",
+      "severity": "MEDIUM",
+      "confidence": 0.97,
+      "attack_surface_score": 0.5,
+      "resource": "aws_iam_account_password_policy.weak_policy",
+      "evidence": "require_symbols=false in aws_iam_account_password_policy.weak_policy",
+      "description": "Password policy does not require symbols characters.",
+      "filename": "critical_combo.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The AWS IAM account password policy does not require the use of special symbols. This further reduces password complexity, making them more vulnerable to cracking and increasing the risk of unauthorized access.",
+        "business_impact": "The lack of a symbol requirement in passwords weakens their overall security. This makes it easier for attackers to compromise IAM user credentials, leading to potential data breaches, system misuse, and compliance violations. It represents a deficiency in access management governance.",
+        "remediation_guidance": "Enforce the requirement for special symbols in IAM user passwords. \n```terraform\nresource \"aws_iam_account_password_policy\" \"stronger_policy\" {\n  minimum_password_length = 5\n  require_symbols         = true # Enable this\n  require_numbers         = false\n}\n```",
+        "executive_summary": "IAM passwords can be set without special characters, reducing their complexity and making them more susceptible to brute-force attacks.",
+        "attack_reasoning": "Omitting the requirement for special symbols limits the character set available for passwords, making them easier for attackers to guess or systematically crack using various attack vectors.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    }
+  ],
+  "finding_count": 6,
+  "posture": {
+    "overall_score": 0,
+    "risk_level": "Critical Risk",
+    "severity_distribution": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 3,
+      "LOW": 0
+    },
+    "total_findings": 6,
+    "risk_score": 100,
+    "weighted_risk_score": 216,
+    "confidence_avg": 0.96,
+    "attack_surface_avg": 0.69,
+    "posture_before": 0,
+    "posture_after": 100,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 5
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 1
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Public SSH Exposure",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "4.1",
+        "control_description": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+        "status": "FAIL",
+        "resource": "aws_security_group.public_ssh"
+      },
+      {
+        "finding_title": "Public SSH Exposure",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "AC-4",
+        "control_description": "Information Flow Enforcement",
+        "status": "FAIL",
+        "resource": "aws_security_group.public_ssh"
+      },
+      {
+        "finding_title": "Public SSH Exposure",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.1",
+        "control_description": "Logical and Physical Access Controls",
+        "status": "FAIL",
+        "resource": "aws_security_group.public_ssh"
+      },
+      {
+        "finding_title": "Wildcard IAM Permissions",
+        "finding_severity": "CRITICAL",
+        "framework": "CIS AWS",
+        "control": "1.16",
+        "control_description": "Ensure IAM policies are attached only to groups or roles",
+        "status": "FAIL",
+        "resource": "aws_iam_policy.wildcard_admin"
+      },
+      {
+        "finding_title": "Wildcard IAM Permissions",
+        "finding_severity": "CRITICAL",
+        "framework": "NIST",
+        "control": "AC-6",
+        "control_description": "Least Privilege",
+        "status": "FAIL",
+        "resource": "aws_iam_policy.wildcard_admin"
+      },
+      {
+        "finding_title": "Wildcard IAM Permissions",
+        "finding_severity": "CRITICAL",
+        "framework": "SOC2",
+        "control": "CC6.3",
+        "control_description": "Role-Based Access and Least Privilege",
+        "status": "FAIL",
+        "resource": "aws_iam_policy.wildcard_admin"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 bucket has server-side encryption",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_bucket"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "SC-28",
+        "control_description": "Protection of Information at Rest",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_bucket"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.7",
+        "control_description": "Data Classification and Protection",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_bucket"
+      },
+      {
+        "finding_title": "Weak Password Policy - Short Minimum Length",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.8",
+        "control_description": "Ensure IAM password policy requires minimum length of 14",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - Short Minimum Length",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - Short Minimum Length",
+        "finding_severity": "MEDIUM",
+        "framework": "SOC2",
+        "control": "CC6.1",
+        "control_description": "Logical and Physical Access Controls",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Numbers Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.9",
+        "control_description": "Ensure IAM password policy requires complexity",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Numbers Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Symbols Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.9",
+        "control_description": "Ensure IAM password policy requires complexity",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Symbols Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.weak_policy"
+      }
+    ],
+    "violation_count": 16,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 44,
+        "failed": 6,
+        "compliance_percentage": 88.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 34,
+        "failed": 6,
+        "compliance_percentage": 85.0
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 26,
+        "failed": 4,
+        "compliance_percentage": 86.7
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "3a02790e",
+        "rule_id": "VG-NET-001",
+        "title": "Public SSH Exposure",
+        "severity": "HIGH",
+        "confidence": 0.99,
+        "attack_surface_score": 0.95,
+        "resource": "aws_security_group.public_ssh",
+        "evidence": "Port 22 open to 0.0.0.0/0 in aws_security_group.public_ssh",
+        "description": "SSH port 22 is exposed to the entire internet (0.0.0.0/0), allowing any IP to attempt authentication.",
+        "filename": "critical_combo.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Public SSH Exposure",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "4.1",
+            "control_description": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+            "status": "FAIL",
+            "resource": "aws_security_group.public_ssh"
+          },
+          {
+            "finding_title": "Public SSH Exposure",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "AC-4",
+            "control_description": "Information Flow Enforcement",
+            "status": "FAIL",
+            "resource": "aws_security_group.public_ssh"
+          },
+          {
+            "finding_title": "Public SSH Exposure",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.1",
+            "control_description": "Logical and Physical Access Controls",
+            "status": "FAIL",
+            "resource": "aws_security_group.public_ssh"
+          }
+        ]
+      },
+      {
+        "id": "aa2f35c1",
+        "rule_id": "VG-IAM-001",
+        "title": "Wildcard IAM Permissions",
+        "severity": "CRITICAL",
+        "confidence": 0.98,
+        "attack_surface_score": 0.9,
+        "resource": "aws_iam_policy.wildcard_admin",
+        "evidence": "Wildcard (*) permissions detected in aws_iam_policy.wildcard_admin",
+        "description": "IAM policy uses wildcard (*) permissions, granting unrestricted access to AWS resources.",
+        "filename": "critical_combo.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Wildcard IAM Permissions",
+            "finding_severity": "CRITICAL",
+            "framework": "CIS AWS",
+            "control": "1.16",
+            "control_description": "Ensure IAM policies are attached only to groups or roles",
+            "status": "FAIL",
+            "resource": "aws_iam_policy.wildcard_admin"
+          },
+          {
+            "finding_title": "Wildcard IAM Permissions",
+            "finding_severity": "CRITICAL",
+            "framework": "NIST",
+            "control": "AC-6",
+            "control_description": "Least Privilege",
+            "status": "FAIL",
+            "resource": "aws_iam_policy.wildcard_admin"
+          },
+          {
+            "finding_title": "Wildcard IAM Permissions",
+            "finding_severity": "CRITICAL",
+            "framework": "SOC2",
+            "control": "CC6.3",
+            "control_description": "Role-Based Access and Least Privilege",
+            "status": "FAIL",
+            "resource": "aws_iam_policy.wildcard_admin"
+          }
+        ]
+      },
+      {
+        "id": "9a18bebb",
+        "rule_id": "VG-ENC-002",
+        "title": "S3 Bucket Missing Encryption",
+        "severity": "HIGH",
+        "confidence": 0.9,
+        "attack_surface_score": 0.72,
+        "resource": "aws_s3_bucket.public_bucket",
+        "evidence": "No server-side encryption configured for aws_s3_bucket.public_bucket",
+        "description": "S3 bucket does not have server-side encryption configured.",
+        "filename": "critical_combo.tf",
+        "category": "Encryption",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 bucket has server-side encryption",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_bucket"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "SC-28",
+            "control_description": "Protection of Information at Rest",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_bucket"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.7",
+            "control_description": "Data Classification and Protection",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_bucket"
+          }
+        ]
+      },
+      {
+        "id": "7639b9cb",
+        "rule_id": "VG-IAM-002",
+        "title": "Weak Password Policy - Short Minimum Length",
+        "severity": "MEDIUM",
+        "confidence": 0.98,
+        "attack_surface_score": 0.55,
+        "resource": "aws_iam_account_password_policy.weak_policy",
+        "evidence": "Minimum password length is 5 (should be \u226514) in aws_iam_account_password_policy.weak_policy",
+        "description": "Password policy requires only 5 characters. NIST recommends minimum 14.",
+        "filename": "critical_combo.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - Short Minimum Length",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.8",
+            "control_description": "Ensure IAM password policy requires minimum length of 14",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - Short Minimum Length",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - Short Minimum Length",
+            "finding_severity": "MEDIUM",
+            "framework": "SOC2",
+            "control": "CC6.1",
+            "control_description": "Logical and Physical Access Controls",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          }
+        ]
+      },
+      {
+        "id": "006e9e0d",
+        "rule_id": "VG-IAM-003",
+        "title": "Weak Password Policy - No Numbers Requirement",
+        "severity": "MEDIUM",
+        "confidence": 0.97,
+        "attack_surface_score": 0.5,
+        "resource": "aws_iam_account_password_policy.weak_policy",
+        "evidence": "require_numbers=false in aws_iam_account_password_policy.weak_policy",
+        "description": "Password policy does not require numbers characters.",
+        "filename": "critical_combo.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - No Numbers Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.9",
+            "control_description": "Ensure IAM password policy requires complexity",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - No Numbers Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          }
+        ]
+      },
+      {
+        "id": "7df39712",
+        "rule_id": "VG-IAM-003",
+        "title": "Weak Password Policy - No Symbols Requirement",
+        "severity": "MEDIUM",
+        "confidence": 0.97,
+        "attack_surface_score": 0.5,
+        "resource": "aws_iam_account_password_policy.weak_policy",
+        "evidence": "require_symbols=false in aws_iam_account_password_policy.weak_policy",
+        "description": "Password policy does not require symbols characters.",
+        "filename": "critical_combo.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - No Symbols Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.9",
+            "control_description": "Ensure IAM password policy requires complexity",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - No Symbols Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.weak_policy"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [
+      {
+        "chain_id": "AC-001",
+        "name": "SSH + Wildcard IAM \u2192 Full Cloud Compromise",
+        "description": "Public SSH access combined with wildcard IAM permissions creates a direct path to complete cloud account takeover.",
+        "escalated_severity": "CRITICAL",
+        "attack_path": [
+          {
+            "step": 1,
+            "label": "Public SSH Exposure",
+            "detail": "Attacker discovers SSH port 22 open to internet"
+          },
+          {
+            "step": 2,
+            "label": "Brute-Force / Credential Exploit",
+            "detail": "Attacker gains shell access via credential attack"
+          },
+          {
+            "step": 3,
+            "label": "IAM Credential Discovery",
+            "detail": "Attacker finds IAM credentials on the instance"
+          },
+          {
+            "step": 4,
+            "label": "Wildcard Permission Exploitation",
+            "detail": "Attacker leverages * permissions for full access"
+          },
+          {
+            "step": 5,
+            "label": "Full Cloud Account Compromise",
+            "detail": "Attacker has administrative control of all resources"
+          }
+        ],
+        "risk_multiplier": 1.8,
+        "contributing_findings": [
+          "Public SSH Exposure",
+          "Wildcard IAM Permissions"
+        ]
+      },
+      {
+        "chain_id": "AC-004",
+        "name": "Wildcard IAM + Weak Password \u2192 Privilege Escalation",
+        "description": "Wildcard permissions with weak password policy enables easy credential compromise and privilege escalation.",
+        "escalated_severity": "CRITICAL",
+        "attack_path": [
+          {
+            "step": 1,
+            "label": "Weak Credential Discovery",
+            "detail": "Short/simple password enables brute-force success"
+          },
+          {
+            "step": 2,
+            "label": "Account Compromise",
+            "detail": "Attacker logs in with compromised credentials"
+          },
+          {
+            "step": 3,
+            "label": "Privilege Escalation",
+            "detail": "Wildcard permissions grant full administrative access"
+          },
+          {
+            "step": 4,
+            "label": "Persistent Backdoor",
+            "detail": "Attacker creates additional admin accounts"
+          }
+        ],
+        "risk_multiplier": 1.5,
+        "contributing_findings": [
+          "Wildcard IAM Permissions",
+          "Weak Password Policy - Short Minimum Length"
+        ]
+      }
+    ],
+    "chain_count": 2,
+    "graph": {
+      "nodes": [
+        {
+          "id": "AC-001-1",
+          "label": "Public SSH Exposure",
+          "detail": "Attacker discovers SSH port 22 open to internet",
+          "chain_id": "AC-001",
+          "step": 1,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-001-2",
+          "label": "Brute-Force / Credential Exploit",
+          "detail": "Attacker gains shell access via credential attack",
+          "chain_id": "AC-001",
+          "step": 2,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-001-3",
+          "label": "IAM Credential Discovery",
+          "detail": "Attacker finds IAM credentials on the instance",
+          "chain_id": "AC-001",
+          "step": 3,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-001-4",
+          "label": "Wildcard Permission Exploitation",
+          "detail": "Attacker leverages * permissions for full access",
+          "chain_id": "AC-001",
+          "step": 4,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-001-5",
+          "label": "Full Cloud Account Compromise",
+          "detail": "Attacker has administrative control of all resources",
+          "chain_id": "AC-001",
+          "step": 5,
+          "severity": "CRITICAL"
+        },
+        {
+          "id": "AC-004-1",
+          "label": "Weak Credential Discovery",
+          "detail": "Short/simple password enables brute-force success",
+          "chain_id": "AC-004",
+          "step": 1,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-004-2",
+          "label": "Account Compromise",
+          "detail": "Attacker logs in with compromised credentials",
+          "chain_id": "AC-004",
+          "step": 2,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-004-3",
+          "label": "Privilege Escalation",
+          "detail": "Wildcard permissions grant full administrative access",
+          "chain_id": "AC-004",
+          "step": 3,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-004-4",
+          "label": "Persistent Backdoor",
+          "detail": "Attacker creates additional admin accounts",
+          "chain_id": "AC-004",
+          "step": 4,
+          "severity": "CRITICAL"
+        }
+      ],
+      "edges": [
+        {
+          "source": "AC-001-1",
+          "target": "AC-001-2",
+          "chain_id": "AC-001"
+        },
+        {
+          "source": "AC-001-2",
+          "target": "AC-001-3",
+          "chain_id": "AC-001"
+        },
+        {
+          "source": "AC-001-3",
+          "target": "AC-001-4",
+          "chain_id": "AC-001"
+        },
+        {
+          "source": "AC-001-4",
+          "target": "AC-001-5",
+          "chain_id": "AC-001"
+        },
+        {
+          "source": "AC-004-1",
+          "target": "AC-004-2",
+          "chain_id": "AC-004"
+        },
+        {
+          "source": "AC-004-2",
+          "target": "AC-004-3",
+          "chain_id": "AC-004"
+        },
+        {
+          "source": "AC-004-3",
+          "target": "AC-004-4",
+          "chain_id": "AC-004"
+        }
+      ]
+    },
+    "risk_elevation": true
+  },
+  "ai_summary": {
+    "executive_summary": "The infrastructure exhibits critical security gaps including public SSH exposure, overly permissive IAM policies, unencrypted S3 data, and weak password policies. These findings collectively create a high risk of unauthorized access, data breaches, and account compromise.",
+    "governance_implications": "These findings indicate significant deficiencies in security governance and compliance. The public exposure of SSH, the wildcard IAM policy, and unencrypted sensitive data likely violate regulatory requirements (e.g., GDPR, PCI DSS, HIPAA) and organizational security standards, leading to potential fines and audit failures.",
+    "ai_source": "Gemini 2.5 Flash Lite"
+  }
+}

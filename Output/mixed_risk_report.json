@@ -1,0 +1,703 @@
+{
+  "scan_id": "20260512081514",
+  "filename": "mixed_risk.tf",
+  "timestamp": "2026-05-12T08:15:14.402396",
+  "resource_count": 3,
+  "findings": [
+    {
+      "id": "53813e56",
+      "rule_id": "VG-NET-004",
+      "title": "Public Port Exposure (Port 443)",
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "attack_surface_score": 0.7,
+      "resource": "aws_security_group.mixed_sg",
+      "evidence": "Port 443 open to 0.0.0.0/0 in aws_security_group.mixed_sg",
+      "description": "Port 443 is exposed to the public internet.",
+      "filename": "mixed_risk.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The security group 'mixed_sg' is configured to allow inbound traffic on TCP port 443 from any IP address (0.0.0.0/0). While HTTPS (port 443) is often intentionally exposed for public access to web services, this broad exposure without any IP restrictions increases the attack surface for potential denial-of-service attacks or exploitation of vulnerabilities in the service listening on this port.",
+        "business_impact": "While necessary for public-facing services, unvetted exposure of port 443 can lead to unauthorized access attempts and potential downtime if targeted by DDoS attacks. This could impact service availability and customer trust. From a governance perspective, it's important to ensure that any publicly exposed service has appropriate security controls and monitoring in place.",
+        "remediation_guidance": "Restrict the CIDR block to known trusted IP addresses or IP ranges that require access to port 443. If this is a public-facing API or website, ensure that additional security measures like Web Application Firewalls (WAF) are in place. Example Terraform fix for restricted access:\n```terraform\ningress {\n  from_port   = 443\n  to_port     = 443\n  protocol    = \"tcp\"\n  cidr_blocks = [\"YOUR_TRUSTED_IP/32\"] # Replace with actual trusted IPs\n  description = \"HTTPS from specific IPs\"\n}\n```",
+        "executive_summary": "Port 443 (HTTPS) is exposed to the entire internet, which, while sometimes necessary, increases the risk of unauthorized access and denial-of-service attacks. Access should be restricted to essential IP addresses.",
+        "attack_reasoning": "An attacker could scan for open port 443, identify the service running, and then attempt to exploit known vulnerabilities in that service or conduct a brute-force attack against authentication mechanisms if present.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "0c10c4c0",
+      "rule_id": "VG-NET-004",
+      "title": "Public Port Exposure (Port 8080)",
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "attack_surface_score": 0.7,
+      "resource": "aws_security_group.mixed_sg",
+      "evidence": "Port 8080 open to 0.0.0.0/0 in aws_security_group.mixed_sg",
+      "description": "Port 8080 is exposed to the public internet.",
+      "filename": "mixed_risk.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The security group 'mixed_sg' allows inbound traffic on TCP port 8080 from any IP address (0.0.0.0/0). This port is commonly used for application servers or development environments. Exposing it to the public internet without restrictions is a significant security risk, as it can provide direct access to potentially sensitive application endpoints or internal services.",
+        "business_impact": "Exposing an application port like 8080 to the public without proper controls is a high-risk configuration. It could lead to unauthorized access to applications, data breaches, or the compromise of internal systems. This directly impacts data confidentiality and integrity, and poses a significant governance risk.",
+        "remediation_guidance": "It is strongly recommended to restrict access to port 8080 to only the necessary source IP addresses. If this port is for internal management or a development environment, it should not be exposed to the public internet at all. Consider using a bastion host or VPN for access. Example Terraform fix for restricted access:\n```terraform\ningress {\n  from_port   = 8080\n  to_port     = 8080\n  protocol    = \"tcp\"\n  cidr_blocks = [\"YOUR_TRUSTED_IP/32\"] # Replace with actual trusted IPs\n  description = \"App port from specific IPs\"\n}\n```",
+        "executive_summary": "Port 8080 is open to the entire internet, creating a direct pathway for attackers to access applications or internal services, leading to potential data breaches and system compromise. Access must be strictly limited.",
+        "attack_reasoning": "An attacker can easily discover the open port 8080 and attempt to interact with the application running on it, exploiting unpatched vulnerabilities, performing SQL injection, or leveraging insecure authentication mechanisms to gain unauthorized access or control.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "ad5c07b6",
+      "rule_id": "VG-ENC-002",
+      "title": "S3 Bucket Missing Encryption",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "attack_surface_score": 0.72,
+      "resource": "aws_s3_bucket.internal_bucket",
+      "evidence": "No server-side encryption configured for aws_s3_bucket.internal_bucket",
+      "description": "S3 bucket does not have server-side encryption configured.",
+      "filename": "mixed_risk.tf",
+      "category": "Encryption",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The S3 bucket 'internal_bucket' does not have server-side encryption (SSE) configured. This means that data stored in this bucket is not encrypted at rest by default. If the bucket were to be compromised or accessed inappropriately, the data would be exposed in plaintext.",
+        "business_impact": "Sensitive data stored unencrypted in S3 is highly vulnerable to exposure in the event of a security breach or misconfiguration. This can lead to severe data breaches, regulatory fines (e.g., GDPR, CCPA), reputational damage, and loss of customer trust. It's a critical governance failure for data protection.",
+        "remediation_guidance": "Enable server-side encryption for the S3 bucket. AWS KMS (Key Management Service) managed keys (SSE-KMS) are recommended for better control and auditing. Example Terraform fix:\n```terraform\nresource \"aws_s3_bucket\" \"internal_bucket\" {\n  bucket = \"internal-reports\"\n  acl    = \"private\"\n\n  # Enable default encryption\n  server_side_encryption_configuration {\n    rule {\n      apply_server_side_encryption_by_default {\n        sse_algorithm = \"AES256\"\n      }\n    }\n  }\n}\n```\nOr using SSE-KMS for enhanced security:\n```terraform\nresource \"aws_s3_bucket\" \"internal_bucket\" {\n  bucket = \"internal-reports\"\n  acl    = \"private\"\n\n  server_side_encryption_configuration {\n    rule {\n      apply_server_side_encryption_by_default {\n        sse_algorithm     = \"aws:kms\"\n        kms_master_key_id = \"arn:aws:kms:REGION:ACCOUNT_ID:key/YOUR_KMS_KEY_ID\" # Replace with your KMS key ARN\n      }\n    }\n  }\n}\n```",
+        "executive_summary": "The 'internal_bucket' S3 bucket is not encrypting data at rest, posing a high risk of data exposure if the bucket is compromised. All sensitive data must be encrypted to protect confidentiality.",
+        "attack_reasoning": "While the bucket is marked as 'private', if an attacker gains unauthorized credentials or exploits a misconfiguration allowing access, the data within the bucket will be immediately accessible in plaintext without any encryption layer as a fallback protection.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "469b8f2f",
+      "rule_id": "VG-IAM-002",
+      "title": "Weak Password Policy - Short Minimum Length",
+      "severity": "MEDIUM",
+      "confidence": 0.98,
+      "attack_surface_score": 0.55,
+      "resource": "aws_iam_account_password_policy.mixed_policy",
+      "evidence": "Minimum password length is 8 (should be \u226514) in aws_iam_account_password_policy.mixed_policy",
+      "description": "Password policy requires only 8 characters. NIST recommends minimum 14.",
+      "filename": "mixed_risk.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The IAM account password policy requires a minimum password length of 8 characters. This is considered weak, as longer passwords are significantly harder to crack through brute-force or dictionary attacks. Modern security best practices recommend a minimum of 14 characters.",
+        "business_impact": "A weak minimum password length increases the likelihood of compromised credentials through brute-force attacks. This can lead to unauthorized access to sensitive AWS resources, data breaches, and significant operational disruption. It represents a failure in access control governance and increases the risk of compliance violations.",
+        "remediation_guidance": "Increase the `minimum_password_length` to at least 14 characters. Example Terraform fix:\n```terraform\nresource \"aws_iam_account_password_policy\" \"mixed_policy\" {\n  minimum_password_length        = 14 # Increased to 14\n  require_lowercase_characters   = true\n  require_numbers                = true\n  require_uppercase_characters   = false\n  require_symbols                = false\n  max_password_age               = 180\n}\n```",
+        "executive_summary": "The minimum password length of 8 characters is too short, making user accounts vulnerable to brute-force attacks and potential credential compromise. Passwords should be at least 14 characters long.",
+        "attack_reasoning": "Attackers can use specialized software to try millions of password combinations against user accounts. A short password greatly reduces the time and computational resources required to guess a valid password, leading to account takeover.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "e76ff6ce",
+      "rule_id": "VG-IAM-003",
+      "title": "Weak Password Policy - No Uppercase Requirement",
+      "severity": "MEDIUM",
+      "confidence": 0.97,
+      "attack_surface_score": 0.5,
+      "resource": "aws_iam_account_password_policy.mixed_policy",
+      "evidence": "require_uppercase_characters=false in aws_iam_account_password_policy.mixed_policy",
+      "description": "Password policy does not require uppercase characters.",
+      "filename": "mixed_risk.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The IAM account password policy does not require uppercase characters (`require_uppercase_characters = false`). This significantly reduces the complexity and entropy of passwords, making them easier to guess or crack using dictionary attacks. Strong passwords typically incorporate a mix of character types.",
+        "business_impact": "The absence of an uppercase character requirement weakens password strength, increasing the risk of unauthorized access to AWS accounts. This can result in data breaches, service disruptions, and reputational damage, impacting regulatory compliance and client trust.",
+        "remediation_guidance": "Set `require_uppercase_characters` to `true`. Example Terraform fix:\n```terraform\nresource \"aws_iam_account_password_policy\" \"mixed_policy\" {\n  minimum_password_length        = 8\n  require_lowercase_characters   = true\n  require_numbers                = true\n  require_uppercase_characters   = true # Added uppercase requirement\n  require_symbols                = false\n  max_password_age               = 180\n}\n```",
+        "executive_summary": "The policy does not enforce the use of uppercase letters in passwords, significantly weakening their complexity and making accounts more susceptible to brute-force attacks. All passwords must include uppercase characters.",
+        "attack_reasoning": "By not enforcing uppercase characters, the pool of possible passwords for any given length is significantly smaller. Attackers can use this limitation to speed up their cracking efforts, focusing on common password patterns that lack this requirement.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "cb40828a",
+      "rule_id": "VG-IAM-003",
+      "title": "Weak Password Policy - No Symbols Requirement",
+      "severity": "MEDIUM",
+      "confidence": 0.97,
+      "attack_surface_score": 0.5,
+      "resource": "aws_iam_account_password_policy.mixed_policy",
+      "evidence": "require_symbols=false in aws_iam_account_password_policy.mixed_policy",
+      "description": "Password policy does not require symbols characters.",
+      "filename": "mixed_risk.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The IAM account password policy does not require symbols (`require_symbols = false`). Symbols (e.g., !, @, #, $) are crucial for increasing password complexity and entropy, making them much harder for attackers to guess or brute-force. Their absence weakens password strength considerably.",
+        "business_impact": "The lack of a symbol requirement contributes to weaker passwords, increasing the risk of credential compromise. This can lead to unauthorized access, data exfiltration, and service interruptions. It's a critical gap in access control governance and can hinder compliance efforts.",
+        "remediation_guidance": "Set `require_symbols` to `true`. Example Terraform fix:\n```terraform\nresource \"aws_iam_account_password_policy\" \"mixed_policy\" {\n  minimum_password_length        = 8\n  require_lowercase_characters   = true\n  require_numbers                = true\n  require_uppercase_characters   = false\n  require_symbols                = true # Added symbols requirement\n  max_password_age               = 180\n}\n```",
+        "executive_summary": "The password policy does not mandate the inclusion of symbols, reducing password complexity and increasing the risk of account compromise. Passwords should be required to contain symbols.",
+        "attack_reasoning": "Without symbols, the set of possible characters for a password is smaller. Attackers can leverage this by focusing their attacks on common password lists and patterns that do not include special characters, making their cracking attempts more efficient.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "bbe0a487",
+      "rule_id": "VG-IAM-004",
+      "title": "Weak Password Policy - Excessive Rotation Period",
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "attack_surface_score": 0.45,
+      "resource": "aws_iam_account_password_policy.mixed_policy",
+      "evidence": "max_password_age=180 days in aws_iam_account_password_policy.mixed_policy",
+      "description": "Password rotation period is 180 days. Best practice is \u226490 days.",
+      "filename": "mixed_risk.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The IAM account password policy sets the maximum password age to 180 days (`max_password_age = 180`). While password rotation is important, an overly long rotation period (especially combined with weak complexity rules) can allow compromised credentials to remain valid for too long, increasing the window for attackers to exploit them.",
+        "business_impact": "A 180-day password rotation period can lead to stale credentials being used for extended periods, increasing the risk of unauthorized access if a password has been compromised or brute-forced. This impacts security posture and can lead to compliance violations related to access control policies.",
+        "remediation_guidance": "Reduce the `max_password_age` to a more secure value, typically between 60 and 90 days. Example Terraform fix:\n```terraform\nresource \"aws_iam_account_password_policy\" \"mixed_policy\" {\n  minimum_password_length        = 8\n  require_lowercase_characters   = true\n  require_numbers                = true\n  require_uppercase_characters   = false\n  require_symbols                = false\n  max_password_age               = 90 # Reduced to 90 days\n}\n```",
+        "executive_summary": "Passwords are only required to be changed every 180 days, allowing compromised credentials to remain active for too long. This increases the risk of unauthorized access; password rotation should be more frequent (e.g., 90 days).",
+        "attack_reasoning": "If a user's password is leaked or brute-forced, it can be used to access their account for up to 180 days before it would be forcibly changed. This long period of potential access increases the risk of sustained malicious activity or data exfiltration.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    },
+    {
+      "id": "188c7538",
+      "rule_id": "VG-NET-005",
+      "title": "Unrestricted Egress",
+      "severity": "LOW",
+      "confidence": 0.85,
+      "attack_surface_score": 0.4,
+      "resource": "aws_security_group.mixed_sg",
+      "evidence": "All egress traffic allowed to 0.0.0.0/0 in aws_security_group.mixed_sg",
+      "description": "Security group allows all outbound traffic. Consider restricting egress.",
+      "filename": "mixed_risk.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The security group 'mixed_sg' allows all outbound traffic (protocol -1, ports 0-0) to any destination (0.0.0.0/0). This unrestricted egress configuration means that compromised instances within this security group can connect to any external IP address, potentially exfiltrate data, download malicious payloads, or participate in botnets.",
+        "business_impact": "Unrestricted egress traffic poses a significant risk, as compromised instances can initiate connections to malicious servers for data exfiltration or command and control. This can lead to severe data breaches, financial losses, and reputational damage. It's a governance concern for data exfiltration prevention and network security posture.",
+        "remediation_guidance": "Restrict egress traffic to only the necessary destinations and ports. A common practice is to deny all egress by default and explicitly allow only required outbound connections. Example Terraform fix for restricting egress:\n```terraform\negres {\n  from_port   = 0\n  to_port     = 0\n  protocol    = \"-1\"\n  cidr_blocks = [] # Deny all by default\n}\n\n# Explicitly allow necessary egress, e.g., for updates or specific APIs\negres {\n  from_port   = 443\n  to_port     = 443\n  protocol    = \"tcp\"\n  cidr_blocks = [\"0.0.0.0/0\"] # Example: Allow HTTPS to anywhere if needed\n  description = \"Allow outbound HTTPS\"\n}\n```\nAlternatively, if outbound access to the internet is truly needed, consider using a NAT Gateway or NAT Instance with stricter firewall rules.",
+        "executive_summary": "All outbound traffic is permitted from resources associated with this security group, allowing compromised systems to connect to any external destination, potentially exfiltrate data, or download malware. Egress should be strictly controlled.",
+        "attack_reasoning": "If an attacker gains control of an instance within this security group, they can use its outbound connectivity to download further attack tools, communicate with command-and-control servers, scan internal networks (if present and not restricted), or exfiltrate sensitive data to external locations without being blocked by network egress rules.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    }
+  ],
+  "finding_count": 8,
+  "posture": {
+    "overall_score": 10,
+    "risk_level": "Critical Risk",
+    "severity_distribution": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 6,
+      "LOW": 1
+    },
+    "total_findings": 8,
+    "risk_score": 90,
+    "weighted_risk_score": 90,
+    "confidence_avg": 0.93,
+    "attack_surface_avg": 0.57,
+    "posture_before": 10,
+    "posture_after": 95,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 4
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 4
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Public Port Exposure (Port 443)",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "4.3",
+        "control_description": "Ensure security groups restrict unnecessary port exposure",
+        "status": "FAIL",
+        "resource": "aws_security_group.mixed_sg"
+      },
+      {
+        "finding_title": "Public Port Exposure (Port 443)",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "SC-7",
+        "control_description": "Boundary Protection",
+        "status": "FAIL",
+        "resource": "aws_security_group.mixed_sg"
+      },
+      {
+        "finding_title": "Public Port Exposure (Port 8080)",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "4.3",
+        "control_description": "Ensure security groups restrict unnecessary port exposure",
+        "status": "FAIL",
+        "resource": "aws_security_group.mixed_sg"
+      },
+      {
+        "finding_title": "Public Port Exposure (Port 8080)",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "SC-7",
+        "control_description": "Boundary Protection",
+        "status": "FAIL",
+        "resource": "aws_security_group.mixed_sg"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 bucket has server-side encryption",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.internal_bucket"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "SC-28",
+        "control_description": "Protection of Information at Rest",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.internal_bucket"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.7",
+        "control_description": "Data Classification and Protection",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.internal_bucket"
+      },
+      {
+        "finding_title": "Weak Password Policy - Short Minimum Length",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.8",
+        "control_description": "Ensure IAM password policy requires minimum length of 14",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - Short Minimum Length",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - Short Minimum Length",
+        "finding_severity": "MEDIUM",
+        "framework": "SOC2",
+        "control": "CC6.1",
+        "control_description": "Logical and Physical Access Controls",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Uppercase Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.9",
+        "control_description": "Ensure IAM password policy requires complexity",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Uppercase Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Symbols Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.9",
+        "control_description": "Ensure IAM password policy requires complexity",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - No Symbols Requirement",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - Excessive Rotation Period",
+        "finding_severity": "MEDIUM",
+        "framework": "CIS AWS",
+        "control": "1.10",
+        "control_description": "Ensure IAM password policy requires rotation",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Weak Password Policy - Excessive Rotation Period",
+        "finding_severity": "MEDIUM",
+        "framework": "NIST",
+        "control": "IA-5",
+        "control_description": "Authenticator Management",
+        "status": "FAIL",
+        "resource": "aws_iam_account_password_policy.mixed_policy"
+      },
+      {
+        "finding_title": "Unrestricted Egress",
+        "finding_severity": "LOW",
+        "framework": "NIST",
+        "control": "SC-7",
+        "control_description": "Boundary Protection - Egress Filtering",
+        "status": "FAIL",
+        "resource": "aws_security_group.mixed_sg"
+      }
+    ],
+    "violation_count": 17,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 43,
+        "failed": 7,
+        "compliance_percentage": 86.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 32,
+        "failed": 8,
+        "compliance_percentage": 80.0
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 28,
+        "failed": 2,
+        "compliance_percentage": 93.3
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "53813e56",
+        "rule_id": "VG-NET-004",
+        "title": "Public Port Exposure (Port 443)",
+        "severity": "MEDIUM",
+        "confidence": 0.92,
+        "attack_surface_score": 0.7,
+        "resource": "aws_security_group.mixed_sg",
+        "evidence": "Port 443 open to 0.0.0.0/0 in aws_security_group.mixed_sg",
+        "description": "Port 443 is exposed to the public internet.",
+        "filename": "mixed_risk.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Public Port Exposure (Port 443)",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "4.3",
+            "control_description": "Ensure security groups restrict unnecessary port exposure",
+            "status": "FAIL",
+            "resource": "aws_security_group.mixed_sg"
+          },
+          {
+            "finding_title": "Public Port Exposure (Port 443)",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "SC-7",
+            "control_description": "Boundary Protection",
+            "status": "FAIL",
+            "resource": "aws_security_group.mixed_sg"
+          }
+        ]
+      },
+      {
+        "id": "0c10c4c0",
+        "rule_id": "VG-NET-004",
+        "title": "Public Port Exposure (Port 8080)",
+        "severity": "MEDIUM",
+        "confidence": 0.92,
+        "attack_surface_score": 0.7,
+        "resource": "aws_security_group.mixed_sg",
+        "evidence": "Port 8080 open to 0.0.0.0/0 in aws_security_group.mixed_sg",
+        "description": "Port 8080 is exposed to the public internet.",
+        "filename": "mixed_risk.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Public Port Exposure (Port 8080)",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "4.3",
+            "control_description": "Ensure security groups restrict unnecessary port exposure",
+            "status": "FAIL",
+            "resource": "aws_security_group.mixed_sg"
+          },
+          {
+            "finding_title": "Public Port Exposure (Port 8080)",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "SC-7",
+            "control_description": "Boundary Protection",
+            "status": "FAIL",
+            "resource": "aws_security_group.mixed_sg"
+          }
+        ]
+      },
+      {
+        "id": "ad5c07b6",
+        "rule_id": "VG-ENC-002",
+        "title": "S3 Bucket Missing Encryption",
+        "severity": "HIGH",
+        "confidence": 0.9,
+        "attack_surface_score": 0.72,
+        "resource": "aws_s3_bucket.internal_bucket",
+        "evidence": "No server-side encryption configured for aws_s3_bucket.internal_bucket",
+        "description": "S3 bucket does not have server-side encryption configured.",
+        "filename": "mixed_risk.tf",
+        "category": "Encryption",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 bucket has server-side encryption",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.internal_bucket"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "SC-28",
+            "control_description": "Protection of Information at Rest",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.internal_bucket"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.7",
+            "control_description": "Data Classification and Protection",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.internal_bucket"
+          }
+        ]
+      },
+      {
+        "id": "469b8f2f",
+        "rule_id": "VG-IAM-002",
+        "title": "Weak Password Policy - Short Minimum Length",
+        "severity": "MEDIUM",
+        "confidence": 0.98,
+        "attack_surface_score": 0.55,
+        "resource": "aws_iam_account_password_policy.mixed_policy",
+        "evidence": "Minimum password length is 8 (should be \u226514) in aws_iam_account_password_policy.mixed_policy",
+        "description": "Password policy requires only 8 characters. NIST recommends minimum 14.",
+        "filename": "mixed_risk.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - Short Minimum Length",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.8",
+            "control_description": "Ensure IAM password policy requires minimum length of 14",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - Short Minimum Length",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - Short Minimum Length",
+            "finding_severity": "MEDIUM",
+            "framework": "SOC2",
+            "control": "CC6.1",
+            "control_description": "Logical and Physical Access Controls",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          }
+        ]
+      },
+      {
+        "id": "e76ff6ce",
+        "rule_id": "VG-IAM-003",
+        "title": "Weak Password Policy - No Uppercase Requirement",
+        "severity": "MEDIUM",
+        "confidence": 0.97,
+        "attack_surface_score": 0.5,
+        "resource": "aws_iam_account_password_policy.mixed_policy",
+        "evidence": "require_uppercase_characters=false in aws_iam_account_password_policy.mixed_policy",
+        "description": "Password policy does not require uppercase characters.",
+        "filename": "mixed_risk.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - No Uppercase Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.9",
+            "control_description": "Ensure IAM password policy requires complexity",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - No Uppercase Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          }
+        ]
+      },
+      {
+        "id": "cb40828a",
+        "rule_id": "VG-IAM-003",
+        "title": "Weak Password Policy - No Symbols Requirement",
+        "severity": "MEDIUM",
+        "confidence": 0.97,
+        "attack_surface_score": 0.5,
+        "resource": "aws_iam_account_password_policy.mixed_policy",
+        "evidence": "require_symbols=false in aws_iam_account_password_policy.mixed_policy",
+        "description": "Password policy does not require symbols characters.",
+        "filename": "mixed_risk.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - No Symbols Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.9",
+            "control_description": "Ensure IAM password policy requires complexity",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - No Symbols Requirement",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          }
+        ]
+      },
+      {
+        "id": "bbe0a487",
+        "rule_id": "VG-IAM-004",
+        "title": "Weak Password Policy - Excessive Rotation Period",
+        "severity": "MEDIUM",
+        "confidence": 0.95,
+        "attack_surface_score": 0.45,
+        "resource": "aws_iam_account_password_policy.mixed_policy",
+        "evidence": "max_password_age=180 days in aws_iam_account_password_policy.mixed_policy",
+        "description": "Password rotation period is 180 days. Best practice is \u226490 days.",
+        "filename": "mixed_risk.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Weak Password Policy - Excessive Rotation Period",
+            "finding_severity": "MEDIUM",
+            "framework": "CIS AWS",
+            "control": "1.10",
+            "control_description": "Ensure IAM password policy requires rotation",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          },
+          {
+            "finding_title": "Weak Password Policy - Excessive Rotation Period",
+            "finding_severity": "MEDIUM",
+            "framework": "NIST",
+            "control": "IA-5",
+            "control_description": "Authenticator Management",
+            "status": "FAIL",
+            "resource": "aws_iam_account_password_policy.mixed_policy"
+          }
+        ]
+      },
+      {
+        "id": "188c7538",
+        "rule_id": "VG-NET-005",
+        "title": "Unrestricted Egress",
+        "severity": "LOW",
+        "confidence": 0.85,
+        "attack_surface_score": 0.4,
+        "resource": "aws_security_group.mixed_sg",
+        "evidence": "All egress traffic allowed to 0.0.0.0/0 in aws_security_group.mixed_sg",
+        "description": "Security group allows all outbound traffic. Consider restricting egress.",
+        "filename": "mixed_risk.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Unrestricted Egress",
+            "finding_severity": "LOW",
+            "framework": "NIST",
+            "control": "SC-7",
+            "control_description": "Boundary Protection - Egress Filtering",
+            "status": "FAIL",
+            "resource": "aws_security_group.mixed_sg"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [],
+    "chain_count": 0,
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "risk_elevation": false
+  },
+  "ai_summary": {
+    "executive_summary": "This infrastructure exhibits a combination of network exposure risks and weak identity and access management policies. Specifically, critical services are exposed publicly without appropriate restrictions, and S3 data lacks encryption at rest. Additionally, the IAM password policy is not robust, allowing for weaker passwords and increasing the attack surface for credential compromise.",
+    "governance_implications": "The findings indicate significant gaps in network security, data protection, and access control governance. Publicly exposed ports and unencrypted data create compliance risks under regulations like GDPR, CCPA, and PCI DSS. The weak password policy directly contravenes best practices for identity management, increasing the likelihood of unauthorized access and potential breaches.",
+    "ai_source": "Gemini 2.5 Flash Lite"
+  }
+}

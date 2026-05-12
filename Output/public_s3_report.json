@@ -1,0 +1,535 @@
+{
+  "scan_id": "20260512065526",
+  "filename": "public_s3.tf",
+  "timestamp": "2026-05-12T06:55:26.034330",
+  "resource_count": 2,
+  "findings": [
+    {
+      "id": "9f390ecd",
+      "rule_id": "VG-S3-001",
+      "title": "Public S3 Bucket",
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "attack_surface_score": 0.98,
+      "resource": "aws_s3_bucket.public_data",
+      "evidence": "S3 bucket ACL set to 'public-read' in aws_s3_bucket.public_data",
+      "description": "S3 bucket has ACL set to 'public-read', making it publicly accessible. This can lead to data exposure.",
+      "filename": "public_s3.tf",
+      "category": "Data Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The S3 bucket aws_s3_bucket.public_data is configured with a public ACL, allowing unrestricted read access from the internet. Any user can list and download objects stored in this bucket without authentication.",
+        "business_impact": "Public S3 buckets are one of the most common causes of large-scale data breaches. Sensitive data including customer PII, financial records, API keys, and intellectual property could be exposed, resulting in regulatory fines, litigation, and reputational damage.",
+        "remediation_guidance": "Set the ACL to 'private' and enable S3 Block Public Access at the account level. For aws_s3_bucket.public_data, change acl = \"public-read\" to acl = \"private\" and add an aws_s3_bucket_public_access_block resource.",
+        "executive_summary": "Public S3 Bucket (CRITICAL) detected on aws_s3_bucket.public_data. Public S3 buckets are one of the most common causes of large-scale data breaches. Sensitive data including customer PII, financial records, API keys, ...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    },
+    {
+      "id": "2a94b9b9",
+      "rule_id": "VG-S3-001",
+      "title": "Public S3 Bucket",
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "attack_surface_score": 0.98,
+      "resource": "aws_s3_bucket.logs_public",
+      "evidence": "S3 bucket ACL set to 'public-read-write' in aws_s3_bucket.logs_public",
+      "description": "S3 bucket has ACL set to 'public-read-write', making it publicly accessible. This can lead to data exposure.",
+      "filename": "public_s3.tf",
+      "category": "Data Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The S3 bucket aws_s3_bucket.logs_public is configured with a public ACL, allowing unrestricted read access from the internet. Any user can list and download objects stored in this bucket without authentication.",
+        "business_impact": "Public S3 buckets are one of the most common causes of large-scale data breaches. Sensitive data including customer PII, financial records, API keys, and intellectual property could be exposed, resulting in regulatory fines, litigation, and reputational damage.",
+        "remediation_guidance": "Set the ACL to 'private' and enable S3 Block Public Access at the account level. For aws_s3_bucket.logs_public, change acl = \"public-read\" to acl = \"private\" and add an aws_s3_bucket_public_access_block resource.",
+        "executive_summary": "Public S3 Bucket (CRITICAL) detected on aws_s3_bucket.logs_public. Public S3 buckets are one of the most common causes of large-scale data breaches. Sensitive data including customer PII, financial records, API keys, ...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    },
+    {
+      "id": "37f30e1b",
+      "rule_id": "VG-ENC-002",
+      "title": "S3 Bucket Missing Encryption",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "attack_surface_score": 0.72,
+      "resource": "aws_s3_bucket.public_data",
+      "evidence": "No server-side encryption configured for aws_s3_bucket.public_data",
+      "description": "S3 bucket does not have server-side encryption configured.",
+      "filename": "public_s3.tf",
+      "category": "Encryption",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The S3 bucket aws_s3_bucket.public_data lacks server-side encryption configuration. Objects stored in this bucket are not encrypted at rest, leaving data vulnerable if storage-level access is compromised.",
+        "business_impact": "Missing encryption at rest fails compliance requirements across CIS, NIST, SOC2, and HIPAA. Data breaches involving unencrypted storage typically result in higher regulatory penalties and increased liability.",
+        "remediation_guidance": "Add an aws_s3_bucket_server_side_encryption_configuration resource for aws_s3_bucket.public_data using AES-256 (SSE-S3) or KMS (SSE-KMS) encryption.",
+        "executive_summary": "S3 Bucket Missing Encryption (HIGH) detected on aws_s3_bucket.public_data. Missing encryption at rest fails compliance requirements across CIS, NIST, SOC2, and HIPAA. Data breaches involving unencrypted storage typically resu...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    },
+    {
+      "id": "bb09fa4e",
+      "rule_id": "VG-ENC-002",
+      "title": "S3 Bucket Missing Encryption",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "attack_surface_score": 0.72,
+      "resource": "aws_s3_bucket.logs_public",
+      "evidence": "No server-side encryption configured for aws_s3_bucket.logs_public",
+      "description": "S3 bucket does not have server-side encryption configured.",
+      "filename": "public_s3.tf",
+      "category": "Encryption",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The S3 bucket aws_s3_bucket.logs_public lacks server-side encryption configuration. Objects stored in this bucket are not encrypted at rest, leaving data vulnerable if storage-level access is compromised.",
+        "business_impact": "Missing encryption at rest fails compliance requirements across CIS, NIST, SOC2, and HIPAA. Data breaches involving unencrypted storage typically result in higher regulatory penalties and increased liability.",
+        "remediation_guidance": "Add an aws_s3_bucket_server_side_encryption_configuration resource for aws_s3_bucket.logs_public using AES-256 (SSE-S3) or KMS (SSE-KMS) encryption.",
+        "executive_summary": "S3 Bucket Missing Encryption (HIGH) detected on aws_s3_bucket.logs_public. Missing encryption at rest fails compliance requirements across CIS, NIST, SOC2, and HIPAA. Data breaches involving unencrypted storage typically resu...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    }
+  ],
+  "finding_count": 4,
+  "posture": {
+    "overall_score": 0,
+    "risk_level": "Critical Risk",
+    "severity_distribution": {
+      "CRITICAL": 2,
+      "HIGH": 2,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "total_findings": 4,
+    "weighted_risk_score": 208,
+    "confidence_avg": 0.94,
+    "attack_surface_avg": 0.85,
+    "posture_before": 0,
+    "posture_after": 85,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 2
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 2
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Public S3 Bucket",
+        "finding_severity": "CRITICAL",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 Bucket Policy is set to deny public access",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_data"
+      },
+      {
+        "finding_title": "Public S3 Bucket",
+        "finding_severity": "CRITICAL",
+        "framework": "NIST",
+        "control": "AC-3",
+        "control_description": "Access Enforcement",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_data"
+      },
+      {
+        "finding_title": "Public S3 Bucket",
+        "finding_severity": "CRITICAL",
+        "framework": "SOC2",
+        "control": "CC6.3",
+        "control_description": "Role-Based Access and Least Privilege",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_data"
+      },
+      {
+        "finding_title": "Public S3 Bucket",
+        "finding_severity": "CRITICAL",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 Bucket Policy is set to deny public access",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.logs_public"
+      },
+      {
+        "finding_title": "Public S3 Bucket",
+        "finding_severity": "CRITICAL",
+        "framework": "NIST",
+        "control": "AC-3",
+        "control_description": "Access Enforcement",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.logs_public"
+      },
+      {
+        "finding_title": "Public S3 Bucket",
+        "finding_severity": "CRITICAL",
+        "framework": "SOC2",
+        "control": "CC6.3",
+        "control_description": "Role-Based Access and Least Privilege",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.logs_public"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 bucket has server-side encryption",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_data"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "SC-28",
+        "control_description": "Protection of Information at Rest",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_data"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.7",
+        "control_description": "Data Classification and Protection",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.public_data"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 bucket has server-side encryption",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.logs_public"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "SC-28",
+        "control_description": "Protection of Information at Rest",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.logs_public"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.7",
+        "control_description": "Data Classification and Protection",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.logs_public"
+      }
+    ],
+    "violation_count": 12,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 46,
+        "failed": 4,
+        "compliance_percentage": 92.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 36,
+        "failed": 4,
+        "compliance_percentage": 90.0
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 26,
+        "failed": 4,
+        "compliance_percentage": 86.7
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "9f390ecd",
+        "rule_id": "VG-S3-001",
+        "title": "Public S3 Bucket",
+        "severity": "CRITICAL",
+        "confidence": 0.99,
+        "attack_surface_score": 0.98,
+        "resource": "aws_s3_bucket.public_data",
+        "evidence": "S3 bucket ACL set to 'public-read' in aws_s3_bucket.public_data",
+        "description": "S3 bucket has ACL set to 'public-read', making it publicly accessible. This can lead to data exposure.",
+        "filename": "public_s3.tf",
+        "category": "Data Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Public S3 Bucket",
+            "finding_severity": "CRITICAL",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 Bucket Policy is set to deny public access",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_data"
+          },
+          {
+            "finding_title": "Public S3 Bucket",
+            "finding_severity": "CRITICAL",
+            "framework": "NIST",
+            "control": "AC-3",
+            "control_description": "Access Enforcement",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_data"
+          },
+          {
+            "finding_title": "Public S3 Bucket",
+            "finding_severity": "CRITICAL",
+            "framework": "SOC2",
+            "control": "CC6.3",
+            "control_description": "Role-Based Access and Least Privilege",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_data"
+          }
+        ]
+      },
+      {
+        "id": "2a94b9b9",
+        "rule_id": "VG-S3-001",
+        "title": "Public S3 Bucket",
+        "severity": "CRITICAL",
+        "confidence": 0.99,
+        "attack_surface_score": 0.98,
+        "resource": "aws_s3_bucket.logs_public",
+        "evidence": "S3 bucket ACL set to 'public-read-write' in aws_s3_bucket.logs_public",
+        "description": "S3 bucket has ACL set to 'public-read-write', making it publicly accessible. This can lead to data exposure.",
+        "filename": "public_s3.tf",
+        "category": "Data Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Public S3 Bucket",
+            "finding_severity": "CRITICAL",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 Bucket Policy is set to deny public access",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.logs_public"
+          },
+          {
+            "finding_title": "Public S3 Bucket",
+            "finding_severity": "CRITICAL",
+            "framework": "NIST",
+            "control": "AC-3",
+            "control_description": "Access Enforcement",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.logs_public"
+          },
+          {
+            "finding_title": "Public S3 Bucket",
+            "finding_severity": "CRITICAL",
+            "framework": "SOC2",
+            "control": "CC6.3",
+            "control_description": "Role-Based Access and Least Privilege",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.logs_public"
+          }
+        ]
+      },
+      {
+        "id": "37f30e1b",
+        "rule_id": "VG-ENC-002",
+        "title": "S3 Bucket Missing Encryption",
+        "severity": "HIGH",
+        "confidence": 0.9,
+        "attack_surface_score": 0.72,
+        "resource": "aws_s3_bucket.public_data",
+        "evidence": "No server-side encryption configured for aws_s3_bucket.public_data",
+        "description": "S3 bucket does not have server-side encryption configured.",
+        "filename": "public_s3.tf",
+        "category": "Encryption",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 bucket has server-side encryption",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_data"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "SC-28",
+            "control_description": "Protection of Information at Rest",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_data"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.7",
+            "control_description": "Data Classification and Protection",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.public_data"
+          }
+        ]
+      },
+      {
+        "id": "bb09fa4e",
+        "rule_id": "VG-ENC-002",
+        "title": "S3 Bucket Missing Encryption",
+        "severity": "HIGH",
+        "confidence": 0.9,
+        "attack_surface_score": 0.72,
+        "resource": "aws_s3_bucket.logs_public",
+        "evidence": "No server-side encryption configured for aws_s3_bucket.logs_public",
+        "description": "S3 bucket does not have server-side encryption configured.",
+        "filename": "public_s3.tf",
+        "category": "Encryption",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 bucket has server-side encryption",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.logs_public"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "SC-28",
+            "control_description": "Protection of Information at Rest",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.logs_public"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.7",
+            "control_description": "Data Classification and Protection",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.logs_public"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [
+      {
+        "chain_id": "AC-002",
+        "name": "Public S3 + Missing Encryption \u2192 Data Breach",
+        "description": "A public S3 bucket without encryption exposes unprotected data to the internet.",
+        "escalated_severity": "CRITICAL",
+        "attack_path": [
+          {
+            "step": 1,
+            "label": "Public S3 Bucket Discovery",
+            "detail": "Attacker finds publicly listed S3 bucket"
+          },
+          {
+            "step": 2,
+            "label": "Data Enumeration",
+            "detail": "Attacker lists and downloads bucket contents"
+          },
+          {
+            "step": 3,
+            "label": "Unencrypted Data Exposure",
+            "detail": "All data is in plaintext, immediately readable"
+          },
+          {
+            "step": 4,
+            "label": "Mass Data Exfiltration",
+            "detail": "Attacker exfiltrates sensitive data at scale"
+          }
+        ],
+        "risk_multiplier": 1.6,
+        "contributing_findings": [
+          "Public S3 Bucket",
+          "S3 Bucket Missing Encryption"
+        ]
+      }
+    ],
+    "chain_count": 1,
+    "graph": {
+      "nodes": [
+        {
+          "id": "AC-002-1",
+          "label": "Public S3 Bucket Discovery",
+          "detail": "Attacker finds publicly listed S3 bucket",
+          "chain_id": "AC-002",
+          "step": 1,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-002-2",
+          "label": "Data Enumeration",
+          "detail": "Attacker lists and downloads bucket contents",
+          "chain_id": "AC-002",
+          "step": 2,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-002-3",
+          "label": "Unencrypted Data Exposure",
+          "detail": "All data is in plaintext, immediately readable",
+          "chain_id": "AC-002",
+          "step": 3,
+          "severity": "HIGH"
+        },
+        {
+          "id": "AC-002-4",
+          "label": "Mass Data Exfiltration",
+          "detail": "Attacker exfiltrates sensitive data at scale",
+          "chain_id": "AC-002",
+          "step": 4,
+          "severity": "CRITICAL"
+        }
+      ],
+      "edges": [
+        {
+          "source": "AC-002-1",
+          "target": "AC-002-2",
+          "chain_id": "AC-002"
+        },
+        {
+          "source": "AC-002-2",
+          "target": "AC-002-3",
+          "chain_id": "AC-002"
+        },
+        {
+          "source": "AC-002-3",
+          "target": "AC-002-4",
+          "chain_id": "AC-002"
+        }
+      ]
+    },
+    "risk_elevation": true
+  },
+  "ai_summary": {
+    "executive_summary": "Infrastructure security analysis identified 4 total finding(s): 2 critical vulnerabilities requiring immediate remediation; 2 high-severity issues needing urgent attention. Immediate action is recommended for critical and high-severity findings to reduce organizational risk exposure.",
+    "governance_implications": "",
+    "ai_source": "dynamic_fallback"
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "scan_id": "20260512065519",
+  "filename": "missing_encryption.tf",
+  "timestamp": "2026-05-12T06:55:19.634402",
+  "resource_count": 3,
+  "findings": [
+    {
+      "id": "c6f8c99f",
+      "rule_id": "VG-ENC-001",
+      "title": "Unencrypted RDS Instance",
+      "severity": "HIGH",
+      "confidence": 0.97,
+      "attack_surface_score": 0.75,
+      "resource": "aws_db_instance.unencrypted_db",
+      "evidence": "RDS instance missing storage_encrypted=true in aws_db_instance.unencrypted_db",
+      "description": "RDS database instance does not have storage encryption enabled.",
+      "filename": "missing_encryption.tf",
+      "category": "Encryption",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The RDS instance aws_db_instance.unencrypted_db does not have storage encryption enabled. Database contents including all tables, indexes, automated backups, and read replicas are stored in plaintext on the underlying storage.",
+        "business_impact": "Unencrypted databases violate most compliance frameworks including SOC2, PCI-DSS, and HIPAA. In the event of physical media theft or unauthorized snapshot access, all data is immediately readable without any decryption barrier.",
+        "remediation_guidance": "Enable storage encryption by adding storage_encrypted = true to aws_db_instance.unencrypted_db. Note that encryption must be enabled at creation time; existing instances require migration to an encrypted copy.",
+        "executive_summary": "Unencrypted RDS Instance (HIGH) detected on aws_db_instance.unencrypted_db. Unencrypted databases violate most compliance frameworks including SOC2, PCI-DSS, and HIPAA. In the event of physical media theft or unauthorized snap...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    },
+    {
+      "id": "2f213410",
+      "rule_id": "VG-ENC-002",
+      "title": "S3 Bucket Missing Encryption",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "attack_surface_score": 0.72,
+      "resource": "aws_s3_bucket.no_encryption_bucket",
+      "evidence": "No server-side encryption configured for aws_s3_bucket.no_encryption_bucket",
+      "description": "S3 bucket does not have server-side encryption configured.",
+      "filename": "missing_encryption.tf",
+      "category": "Encryption",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The S3 bucket aws_s3_bucket.no_encryption_bucket lacks server-side encryption configuration. Objects stored in this bucket are not encrypted at rest, leaving data vulnerable if storage-level access is compromised.",
+        "business_impact": "Missing encryption at rest fails compliance requirements across CIS, NIST, SOC2, and HIPAA. Data breaches involving unencrypted storage typically result in higher regulatory penalties and increased liability.",
+        "remediation_guidance": "Add an aws_s3_bucket_server_side_encryption_configuration resource for aws_s3_bucket.no_encryption_bucket using AES-256 (SSE-S3) or KMS (SSE-KMS) encryption.",
+        "executive_summary": "S3 Bucket Missing Encryption (HIGH) detected on aws_s3_bucket.no_encryption_bucket. Missing encryption at rest fails compliance requirements across CIS, NIST, SOC2, and HIPAA. Data breaches involving unencrypted storage typically resu...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    }
+  ],
+  "finding_count": 2,
+  "posture": {
+    "overall_score": 50,
+    "risk_level": "Moderate Risk",
+    "severity_distribution": {
+      "CRITICAL": 0,
+      "HIGH": 2,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "total_findings": 2,
+    "weighted_risk_score": 50,
+    "confidence_avg": 0.94,
+    "attack_surface_avg": 0.73,
+    "posture_before": 50,
+    "posture_after": 92,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 1
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 1
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Unencrypted RDS Instance",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "2.3.1",
+        "control_description": "Ensure RDS instances have encryption enabled",
+        "status": "FAIL",
+        "resource": "aws_db_instance.unencrypted_db"
+      },
+      {
+        "finding_title": "Unencrypted RDS Instance",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "SC-28",
+        "control_description": "Protection of Information at Rest",
+        "status": "FAIL",
+        "resource": "aws_db_instance.unencrypted_db"
+      },
+      {
+        "finding_title": "Unencrypted RDS Instance",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.7",
+        "control_description": "Data Classification and Protection",
+        "status": "FAIL",
+        "resource": "aws_db_instance.unencrypted_db"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "2.1.1",
+        "control_description": "Ensure S3 bucket has server-side encryption",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.no_encryption_bucket"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "SC-28",
+        "control_description": "Protection of Information at Rest",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.no_encryption_bucket"
+      },
+      {
+        "finding_title": "S3 Bucket Missing Encryption",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.7",
+        "control_description": "Data Classification and Protection",
+        "status": "FAIL",
+        "resource": "aws_s3_bucket.no_encryption_bucket"
+      }
+    ],
+    "violation_count": 6,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 48,
+        "failed": 2,
+        "compliance_percentage": 96.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 38,
+        "failed": 2,
+        "compliance_percentage": 95.0
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 28,
+        "failed": 2,
+        "compliance_percentage": 93.3
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "c6f8c99f",
+        "rule_id": "VG-ENC-001",
+        "title": "Unencrypted RDS Instance",
+        "severity": "HIGH",
+        "confidence": 0.97,
+        "attack_surface_score": 0.75,
+        "resource": "aws_db_instance.unencrypted_db",
+        "evidence": "RDS instance missing storage_encrypted=true in aws_db_instance.unencrypted_db",
+        "description": "RDS database instance does not have storage encryption enabled.",
+        "filename": "missing_encryption.tf",
+        "category": "Encryption",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Unencrypted RDS Instance",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "2.3.1",
+            "control_description": "Ensure RDS instances have encryption enabled",
+            "status": "FAIL",
+            "resource": "aws_db_instance.unencrypted_db"
+          },
+          {
+            "finding_title": "Unencrypted RDS Instance",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "SC-28",
+            "control_description": "Protection of Information at Rest",
+            "status": "FAIL",
+            "resource": "aws_db_instance.unencrypted_db"
+          },
+          {
+            "finding_title": "Unencrypted RDS Instance",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.7",
+            "control_description": "Data Classification and Protection",
+            "status": "FAIL",
+            "resource": "aws_db_instance.unencrypted_db"
+          }
+        ]
+      },
+      {
+        "id": "2f213410",
+        "rule_id": "VG-ENC-002",
+        "title": "S3 Bucket Missing Encryption",
+        "severity": "HIGH",
+        "confidence": 0.9,
+        "attack_surface_score": 0.72,
+        "resource": "aws_s3_bucket.no_encryption_bucket",
+        "evidence": "No server-side encryption configured for aws_s3_bucket.no_encryption_bucket",
+        "description": "S3 bucket does not have server-side encryption configured.",
+        "filename": "missing_encryption.tf",
+        "category": "Encryption",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "2.1.1",
+            "control_description": "Ensure S3 bucket has server-side encryption",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.no_encryption_bucket"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "SC-28",
+            "control_description": "Protection of Information at Rest",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.no_encryption_bucket"
+          },
+          {
+            "finding_title": "S3 Bucket Missing Encryption",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.7",
+            "control_description": "Data Classification and Protection",
+            "status": "FAIL",
+            "resource": "aws_s3_bucket.no_encryption_bucket"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [],
+    "chain_count": 0,
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "risk_elevation": false
+  },
+  "ai_summary": {
+    "executive_summary": "Infrastructure security analysis identified 2 total finding(s): 2 high-severity issues needing urgent attention. Immediate action is recommended for critical and high-severity findings to reduce organizational risk exposure.",
+    "governance_implications": "",
+    "ai_source": "dynamic_fallback"
+  }
+}

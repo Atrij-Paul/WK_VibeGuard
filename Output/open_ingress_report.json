@@ -1,0 +1,178 @@
+{
+  "scan_id": "20260512075245",
+  "filename": "open_ingress.tf",
+  "timestamp": "2026-05-12T07:52:45.289868",
+  "resource_count": 1,
+  "findings": [
+    {
+      "id": "99515ea7",
+      "rule_id": "VG-NET-002",
+      "title": "Unrestricted Ingress - All Ports Open",
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "attack_surface_score": 0.99,
+      "resource": "aws_security_group.open_ingress_sg",
+      "evidence": "All ports (0-65535) open to 0.0.0.0/0 in aws_security_group.open_ingress_sg",
+      "description": "Security group allows inbound traffic on all ports from any IP address.",
+      "filename": "open_ingress.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The `aws_security_group.open_ingress_sg` resource has an ingress rule that allows inbound traffic on all TCP ports (0-65535) from any IP address (0.0.0.0/0). This configuration effectively exposes every possible TCP service running on instances protected by this security group to the public internet, bypassing network access controls.",
+        "business_impact": "This finding represents a critical security vulnerability that significantly increases the attack surface of the AWS environment. It could lead to unauthorized access, data breaches, denial-of-service attacks, and reputational damage. This also poses a significant compliance risk, potentially violating regulations such as GDPR, HIPAA, or PCI DSS, which mandate least privilege access and data protection.",
+        "remediation_guidance": "To remediate this, the `cidr_blocks` should be restricted to only trusted IP addresses or ranges, and `from_port`/`to_port` should be narrowed to only the necessary ports required for the application. \n\n**Terraform Fix Example:**\n```terraform\nresource \"aws_security_group\" \"open_ingress_sg\" {\n  name = \"open-ingress\"\n\n  ingress {\n    from_port   = 80  # Example: only allow HTTP\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"YOUR_TRUSTED_IP_OR_RANGE\"] # Replace with your actual trusted IP/range\n  }\n\n  # Add other specific ingress rules as needed, following the principle of least privilege\n}\n```",
+        "executive_summary": "A critical security group is exposing all TCP ports to the entire internet, creating an open door for attackers. This lax configuration significantly broadens the attack surface and could lead to severe data breaches and operational disruptions.",
+        "attack_reasoning": "Attackers can scan the exposed IP address range for any open TCP port and attempt to exploit known vulnerabilities in services running on those ports. This could range from easily exploitable web server vulnerabilities to unpatched operating system services, allowing for full system compromise.",
+        "ai_source": "Gemini 2.5 Flash Lite",
+        "ai_confidence": 0.85
+      }
+    }
+  ],
+  "finding_count": 1,
+  "posture": {
+    "overall_score": 60,
+    "risk_level": "Moderate Risk",
+    "severity_distribution": {
+      "CRITICAL": 1,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "total_findings": 1,
+    "risk_score": 40,
+    "weighted_risk_score": 40,
+    "confidence_avg": 0.99,
+    "attack_surface_avg": 0.99,
+    "posture_before": 60,
+    "posture_after": 100,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 1
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 0
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Unrestricted Ingress - All Ports Open",
+        "finding_severity": "CRITICAL",
+        "framework": "CIS AWS",
+        "control": "4.2",
+        "control_description": "Ensure no security groups allow unrestricted ingress",
+        "status": "FAIL",
+        "resource": "aws_security_group.open_ingress_sg"
+      },
+      {
+        "finding_title": "Unrestricted Ingress - All Ports Open",
+        "finding_severity": "CRITICAL",
+        "framework": "NIST",
+        "control": "AC-4",
+        "control_description": "Information Flow Enforcement",
+        "status": "FAIL",
+        "resource": "aws_security_group.open_ingress_sg"
+      },
+      {
+        "finding_title": "Unrestricted Ingress - All Ports Open",
+        "finding_severity": "CRITICAL",
+        "framework": "SOC2",
+        "control": "CC6.1",
+        "control_description": "Logical and Physical Access Controls",
+        "status": "FAIL",
+        "resource": "aws_security_group.open_ingress_sg"
+      }
+    ],
+    "violation_count": 3,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 49,
+        "failed": 1,
+        "compliance_percentage": 98.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 39,
+        "failed": 1,
+        "compliance_percentage": 97.5
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 29,
+        "failed": 1,
+        "compliance_percentage": 96.7
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "99515ea7",
+        "rule_id": "VG-NET-002",
+        "title": "Unrestricted Ingress - All Ports Open",
+        "severity": "CRITICAL",
+        "confidence": 0.99,
+        "attack_surface_score": 0.99,
+        "resource": "aws_security_group.open_ingress_sg",
+        "evidence": "All ports (0-65535) open to 0.0.0.0/0 in aws_security_group.open_ingress_sg",
+        "description": "Security group allows inbound traffic on all ports from any IP address.",
+        "filename": "open_ingress.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Unrestricted Ingress - All Ports Open",
+            "finding_severity": "CRITICAL",
+            "framework": "CIS AWS",
+            "control": "4.2",
+            "control_description": "Ensure no security groups allow unrestricted ingress",
+            "status": "FAIL",
+            "resource": "aws_security_group.open_ingress_sg"
+          },
+          {
+            "finding_title": "Unrestricted Ingress - All Ports Open",
+            "finding_severity": "CRITICAL",
+            "framework": "NIST",
+            "control": "AC-4",
+            "control_description": "Information Flow Enforcement",
+            "status": "FAIL",
+            "resource": "aws_security_group.open_ingress_sg"
+          },
+          {
+            "finding_title": "Unrestricted Ingress - All Ports Open",
+            "finding_severity": "CRITICAL",
+            "framework": "SOC2",
+            "control": "CC6.1",
+            "control_description": "Logical and Physical Access Controls",
+            "status": "FAIL",
+            "resource": "aws_security_group.open_ingress_sg"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [],
+    "chain_count": 0,
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "risk_elevation": false
+  },
+  "ai_summary": {
+    "executive_summary": "A critical security misconfiguration has been identified where a security group is excessively permissive, allowing unrestricted inbound traffic on all TCP ports from any source. This significantly increases the risk of unauthorized access and compromise of your AWS infrastructure.",
+    "governance_implications": "This finding indicates a severe deviation from security best practices and a potential violation of multiple compliance frameworks. It highlights a lack of adherence to the principle of least privilege and inadequate network segmentation, which are fundamental requirements for data protection and regulatory compliance.",
+    "ai_source": "Gemini 2.5 Flash Lite"
+  }
+}

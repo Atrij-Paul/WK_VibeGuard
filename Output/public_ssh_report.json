@@ -1,0 +1,233 @@
+{
+  "scan_id": "20260512074207",
+  "filename": "public_ssh.tf",
+  "timestamp": "2026-05-12T07:42:07.905817",
+  "resource_count": 1,
+  "findings": [
+    {
+      "id": "edab5520",
+      "rule_id": "VG-NET-001",
+      "title": "Public SSH Exposure",
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "attack_surface_score": 0.95,
+      "resource": "aws_security_group.web_sg",
+      "evidence": "Port 22 open to 0.0.0.0/0 in aws_security_group.web_sg",
+      "description": "SSH port 22 is exposed to the entire internet (0.0.0.0/0), allowing any IP to attempt authentication.",
+      "filename": "public_ssh.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The resource aws_security_group.web_sg has SSH (port 22) exposed to 0.0.0.0/0, meaning any IP address on the internet can attempt to connect. This creates a direct attack vector for brute-force authentication attacks, credential stuffing, and exploitation of SSH vulnerabilities.",
+        "business_impact": "Unauthorized access to SSH could allow attackers to gain shell access to production servers, leading to data exfiltration, service disruption, ransomware deployment, and severe regulatory penalties under frameworks like GDPR, HIPAA, and PCI-DSS.",
+        "remediation_guidance": "Restrict SSH access to known IP ranges using a VPN or bastion host pattern. Replace cidr_blocks = [\"0.0.0.0/0\"] with your organization's trusted IP ranges, e.g., cidr_blocks = [\"10.0.0.0/8\"] for aws_security_group.web_sg.",
+        "executive_summary": "Public SSH Exposure (HIGH) detected on aws_security_group.web_sg. Unauthorized access to SSH could allow attackers to gain shell access to production servers, leading to data exfiltration, service disruption, ransomw...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    },
+    {
+      "id": "04340c86",
+      "rule_id": "VG-NET-005",
+      "title": "Unrestricted Egress",
+      "severity": "LOW",
+      "confidence": 0.85,
+      "attack_surface_score": 0.4,
+      "resource": "aws_security_group.web_sg",
+      "evidence": "All egress traffic allowed to 0.0.0.0/0 in aws_security_group.web_sg",
+      "description": "Security group allows all outbound traffic. Consider restricting egress.",
+      "filename": "public_ssh.tf",
+      "category": "Network Exposure",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The finding 'Unrestricted Egress' on aws_security_group.web_sg is a minor security observation that should be tracked for improvement. Evidence: All egress traffic allowed to 0.0.0.0/0 in aws_security_group.web_sg. This configuration weakness in the network exposure domain could be exploited by attackers to compromise the infrastructure.",
+        "business_impact": "This low-severity issue could lead to security incidents affecting business operations, regulatory compliance, and stakeholder trust. Organizations with similar misconfigurations have experienced data breaches and service disruptions.",
+        "remediation_guidance": "Review and restrict network access rules for aws_security_group.web_sg. Limit CIDR blocks to known IP ranges and minimize exposed ports.",
+        "executive_summary": "Unrestricted Egress (LOW) detected on aws_security_group.web_sg. This low-severity issue could lead to security incidents affecting business operations, regulatory compliance, and stakeholder trust. Organizations wi...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.6
+      }
+    }
+  ],
+  "finding_count": 2,
+  "posture": {
+    "overall_score": 70,
+    "risk_level": "Moderate Risk",
+    "severity_distribution": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 1
+    },
+    "total_findings": 2,
+    "risk_score": 30,
+    "weighted_risk_score": 30,
+    "confidence_avg": 0.92,
+    "attack_surface_avg": 0.68,
+    "posture_before": 70,
+    "posture_after": 95,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 1
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 1
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Public SSH Exposure",
+        "finding_severity": "HIGH",
+        "framework": "CIS AWS",
+        "control": "4.1",
+        "control_description": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+        "status": "FAIL",
+        "resource": "aws_security_group.web_sg"
+      },
+      {
+        "finding_title": "Public SSH Exposure",
+        "finding_severity": "HIGH",
+        "framework": "NIST",
+        "control": "AC-4",
+        "control_description": "Information Flow Enforcement",
+        "status": "FAIL",
+        "resource": "aws_security_group.web_sg"
+      },
+      {
+        "finding_title": "Public SSH Exposure",
+        "finding_severity": "HIGH",
+        "framework": "SOC2",
+        "control": "CC6.1",
+        "control_description": "Logical and Physical Access Controls",
+        "status": "FAIL",
+        "resource": "aws_security_group.web_sg"
+      },
+      {
+        "finding_title": "Unrestricted Egress",
+        "finding_severity": "LOW",
+        "framework": "NIST",
+        "control": "SC-7",
+        "control_description": "Boundary Protection - Egress Filtering",
+        "status": "FAIL",
+        "resource": "aws_security_group.web_sg"
+      }
+    ],
+    "violation_count": 4,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 49,
+        "failed": 1,
+        "compliance_percentage": 98.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 38,
+        "failed": 2,
+        "compliance_percentage": 95.0
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 29,
+        "failed": 1,
+        "compliance_percentage": 96.7
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "edab5520",
+        "rule_id": "VG-NET-001",
+        "title": "Public SSH Exposure",
+        "severity": "HIGH",
+        "confidence": 0.99,
+        "attack_surface_score": 0.95,
+        "resource": "aws_security_group.web_sg",
+        "evidence": "Port 22 open to 0.0.0.0/0 in aws_security_group.web_sg",
+        "description": "SSH port 22 is exposed to the entire internet (0.0.0.0/0), allowing any IP to attempt authentication.",
+        "filename": "public_ssh.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Public SSH Exposure",
+            "finding_severity": "HIGH",
+            "framework": "CIS AWS",
+            "control": "4.1",
+            "control_description": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+            "status": "FAIL",
+            "resource": "aws_security_group.web_sg"
+          },
+          {
+            "finding_title": "Public SSH Exposure",
+            "finding_severity": "HIGH",
+            "framework": "NIST",
+            "control": "AC-4",
+            "control_description": "Information Flow Enforcement",
+            "status": "FAIL",
+            "resource": "aws_security_group.web_sg"
+          },
+          {
+            "finding_title": "Public SSH Exposure",
+            "finding_severity": "HIGH",
+            "framework": "SOC2",
+            "control": "CC6.1",
+            "control_description": "Logical and Physical Access Controls",
+            "status": "FAIL",
+            "resource": "aws_security_group.web_sg"
+          }
+        ]
+      },
+      {
+        "id": "04340c86",
+        "rule_id": "VG-NET-005",
+        "title": "Unrestricted Egress",
+        "severity": "LOW",
+        "confidence": 0.85,
+        "attack_surface_score": 0.4,
+        "resource": "aws_security_group.web_sg",
+        "evidence": "All egress traffic allowed to 0.0.0.0/0 in aws_security_group.web_sg",
+        "description": "Security group allows all outbound traffic. Consider restricting egress.",
+        "filename": "public_ssh.tf",
+        "category": "Network Exposure",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Unrestricted Egress",
+            "finding_severity": "LOW",
+            "framework": "NIST",
+            "control": "SC-7",
+            "control_description": "Boundary Protection - Egress Filtering",
+            "status": "FAIL",
+            "resource": "aws_security_group.web_sg"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [],
+    "chain_count": 0,
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "risk_elevation": false
+  },
+  "ai_summary": {
+    "executive_summary": "Infrastructure security analysis identified 2 total finding(s): 1 high-severity issues needing urgent attention; 1 low-severity observations for tracking. Immediate action is recommended for critical and high-severity findings to reduce organizational risk exposure.",
+    "governance_implications": "",
+    "ai_source": "dynamic_fallback"
+  }
+}

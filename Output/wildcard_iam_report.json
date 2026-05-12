@@ -1,0 +1,176 @@
+{
+  "scan_id": "20260512065534",
+  "filename": "wildcard_iam.tf",
+  "timestamp": "2026-05-12T06:55:34.562143",
+  "resource_count": 2,
+  "findings": [
+    {
+      "id": "e9fa9ed8",
+      "rule_id": "VG-IAM-001",
+      "title": "Wildcard IAM Permissions",
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "attack_surface_score": 0.9,
+      "resource": "aws_iam_role_policy.admin_policy",
+      "evidence": "Wildcard (*) permissions detected in aws_iam_role_policy.admin_policy",
+      "description": "IAM policy uses wildcard (*) permissions, granting unrestricted access to AWS resources.",
+      "filename": "wildcard_iam.tf",
+      "category": "Identity & Access",
+      "source": "deterministic",
+      "ai_analysis": {
+        "technical_explanation": "The IAM policy in aws_iam_role_policy.admin_policy grants wildcard (*) permissions, effectively providing unrestricted administrative access to all AWS resources. This violates the principle of least privilege and creates a critical privilege escalation path.",
+        "business_impact": "Wildcard IAM permissions mean a compromised credential has full administrative control over the entire AWS account. Attackers could delete resources, exfiltrate data, create backdoor accounts, mine cryptocurrency, and cause catastrophic damage across all services.",
+        "remediation_guidance": "Apply the principle of least privilege. Replace Action: \"*\" and Resource: \"*\" with specific actions and ARNs needed for the workload. For aws_iam_role_policy.admin_policy, enumerate exactly which API calls and resources are required.",
+        "executive_summary": "Wildcard IAM Permissions (CRITICAL) detected on aws_iam_role_policy.admin_policy. Wildcard IAM permissions mean a compromised credential has full administrative control over the entire AWS account. Attackers could delete resources, ...",
+        "ai_source": "dynamic_fallback",
+        "ai_confidence": 0.75
+      }
+    }
+  ],
+  "finding_count": 1,
+  "posture": {
+    "overall_score": 60,
+    "risk_level": "Moderate Risk",
+    "severity_distribution": {
+      "CRITICAL": 1,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "total_findings": 1,
+    "weighted_risk_score": 40,
+    "confidence_avg": 0.98,
+    "attack_surface_avg": 0.9,
+    "posture_before": 60,
+    "posture_after": 94,
+    "confidence_distribution": [
+      {
+        "range": "Very High (95-100%)",
+        "count": 1
+      },
+      {
+        "range": "High (85-94%)",
+        "count": 0
+      },
+      {
+        "range": "Moderate (70-84%)",
+        "count": 0
+      },
+      {
+        "range": "Low (< 70%)",
+        "count": 0
+      }
+    ]
+  },
+  "compliance": {
+    "violations": [
+      {
+        "finding_title": "Wildcard IAM Permissions",
+        "finding_severity": "CRITICAL",
+        "framework": "CIS AWS",
+        "control": "1.16",
+        "control_description": "Ensure IAM policies are attached only to groups or roles",
+        "status": "FAIL",
+        "resource": "aws_iam_role_policy.admin_policy"
+      },
+      {
+        "finding_title": "Wildcard IAM Permissions",
+        "finding_severity": "CRITICAL",
+        "framework": "NIST",
+        "control": "AC-6",
+        "control_description": "Least Privilege",
+        "status": "FAIL",
+        "resource": "aws_iam_role_policy.admin_policy"
+      },
+      {
+        "finding_title": "Wildcard IAM Permissions",
+        "finding_severity": "CRITICAL",
+        "framework": "SOC2",
+        "control": "CC6.3",
+        "control_description": "Role-Based Access and Least Privilege",
+        "status": "FAIL",
+        "resource": "aws_iam_role_policy.admin_policy"
+      }
+    ],
+    "violation_count": 3,
+    "framework_summary": {
+      "CIS AWS": {
+        "total_controls": 50,
+        "passed": 49,
+        "failed": 1,
+        "compliance_percentage": 98.0
+      },
+      "NIST": {
+        "total_controls": 40,
+        "passed": 39,
+        "failed": 1,
+        "compliance_percentage": 97.5
+      },
+      "SOC2": {
+        "total_controls": 30,
+        "passed": 29,
+        "failed": 1,
+        "compliance_percentage": 96.7
+      }
+    },
+    "mapped_findings": [
+      {
+        "id": "e9fa9ed8",
+        "rule_id": "VG-IAM-001",
+        "title": "Wildcard IAM Permissions",
+        "severity": "CRITICAL",
+        "confidence": 0.98,
+        "attack_surface_score": 0.9,
+        "resource": "aws_iam_role_policy.admin_policy",
+        "evidence": "Wildcard (*) permissions detected in aws_iam_role_policy.admin_policy",
+        "description": "IAM policy uses wildcard (*) permissions, granting unrestricted access to AWS resources.",
+        "filename": "wildcard_iam.tf",
+        "category": "Identity & Access",
+        "source": "deterministic",
+        "compliance_mappings": [
+          {
+            "finding_title": "Wildcard IAM Permissions",
+            "finding_severity": "CRITICAL",
+            "framework": "CIS AWS",
+            "control": "1.16",
+            "control_description": "Ensure IAM policies are attached only to groups or roles",
+            "status": "FAIL",
+            "resource": "aws_iam_role_policy.admin_policy"
+          },
+          {
+            "finding_title": "Wildcard IAM Permissions",
+            "finding_severity": "CRITICAL",
+            "framework": "NIST",
+            "control": "AC-6",
+            "control_description": "Least Privilege",
+            "status": "FAIL",
+            "resource": "aws_iam_role_policy.admin_policy"
+          },
+          {
+            "finding_title": "Wildcard IAM Permissions",
+            "finding_severity": "CRITICAL",
+            "framework": "SOC2",
+            "control": "CC6.3",
+            "control_description": "Role-Based Access and Least Privilege",
+            "status": "FAIL",
+            "resource": "aws_iam_role_policy.admin_policy"
+          }
+        ]
+      }
+    ]
+  },
+  "correlation": {
+    "attack_chains": [],
+    "chain_count": 0,
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "risk_elevation": false
+  },
+  "ai_summary": {
+    "executive_summary": "Infrastructure security analysis identified 1 total finding(s): 1 critical vulnerabilities requiring immediate remediation. Immediate action is recommended for critical and high-severity findings to reduce organizational risk exposure.",
+    "governance_implications": "",
+    "ai_source": "dynamic_fallback"
+  }
+}

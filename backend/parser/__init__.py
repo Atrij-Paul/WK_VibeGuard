@@ -1,0 +1,1 @@
+# VibeGuard - Terraform Parser Module
